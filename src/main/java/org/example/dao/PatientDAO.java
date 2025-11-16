@@ -71,4 +71,40 @@ public class PatientDAO {
         }
         return res;
     }
+    public List<Patient> findByNameContains(String q) {
+        List<Patient> res = new ArrayList<>();
+        String lower = q == null ? "" : q.toLowerCase();
+        for (Document d : col.find()) {
+            String name = d.getString("name");
+            if (name != null && name.toLowerCase().contains(lower)) res.add(docToPatient(d));
+        }
+        return res;
+    }
+    public void deleteByIdentifier(String identifier) {
+        col.deleteOne(eq("identifier", identifier));
+    }
+    public void update(Patient p) {
+        Document update = new Document("$set", new Document()
+                .append("name", p.getName())
+                .append("birthDate", p.getBirthDate())
+                .append("sex", p.getSex())
+                .append("phone", p.getPhone())
+                .append("email", p.getEmail())
+                .append("address", p.getAddress())
+        );
+        col.updateOne(eq("identifier", p.getIdentifier()), update);
+    }
+    private Patient docToPatient(Document d) {
+        Patient p = new Patient();
+        p.setId(d.getObjectId("_id"));
+        p.setIdentifier(d.getString("identifier"));
+        p.setName(d.getString("name"));
+        p.setBirthDate(d.getString("birthDate"));
+        p.setSex(d.getString("sex"));
+        p.setPhone(d.getString("phone"));
+        p.setEmail(d.getString("email"));
+        p.setAddress(d.getString("address"));
+        return p;
+    }
+
 }

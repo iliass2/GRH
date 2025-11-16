@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox spacing="8" xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.controller.DoctorController" style="-fx-padding:10;">
+
+<VBox spacing="8"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.example.controller.DoctorController"
+      style="-fx-padding:10;">
+
     <HBox spacing="8">
-        <TextField fx:id="searchField" promptText="Rechercher par nom ou spécialité"/>
+        <TextField fx:id="searchField" promptText="Rechercher nom ou spécialité"
+                   HBox.hgrow="ALWAYS"/>
         <Button text="Rechercher" onAction="#onSearch"/>
         <Button text="Nouveau" onAction="#onNew"/>
+        <Button text="Modifier" onAction="#onEdit"/>
+        <Button text="Supprimer" onAction="#onDelete"/>
     </HBox>
-    <TableView fx:id="table">
+
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn text="ID" fx:id="colId"/>
-            <TableColumn text="Nom" fx:id="colName"/>
-            <TableColumn text="Spécialité" fx:id="colSpec"/>
+            <TableColumn text="Identifiant" fx:id="colIdentifier" prefWidth="120"/>
+            <TableColumn text="Nom" fx:id="colName" prefWidth="200"/>
+            <TableColumn text="Spécialité" fx:id="colSpeciality" prefWidth="200"/>
+            <TableColumn text="Téléphone" fx:id="colPhone" prefWidth="150"/>
         </columns>
     </TableView>
 </VBox>

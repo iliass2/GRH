@@ -1,15 +1,15 @@
 package org.example.controller;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
 import org.example.dao.PatientDAO;
 import org.example.model.Patient;
-import javafx.collections.FXCollections;
-import javafx.fxml.FXML;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.util.List;
+import java.util.Optional;
 
 public class PatientController {
     @FXML private TextField searchField;
@@ -20,43 +20,171 @@ public class PatientController {
     @FXML private TableColumn<Patient, String> colEmail;
 
     private final PatientDAO dao = new PatientDAO();
+    private final ObservableList<Patient> list = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
-        colIdentifier.setCellValueFactory(new PropertyValueFactory<>("identifier"));
-        colName.setCellValueFactory(new PropertyValueFactory<>("name"));
-        colPhone.setCellValueFactory(new PropertyValueFactory<>("phone"));
-        colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
-        refreshTable();
+        colIdentifier.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("identifier"));
+        colName.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("name"));
+        colPhone.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("phone"));
+        colEmail.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("email"));
+
+        table.setItems(list);
+        refresh();
     }
 
-    private void refreshTable() {
-        List<Patient> all = dao.findAll();
-        table.setItems(FXCollections.observableArrayList(all));
+    private void refresh() {
+        list.setAll(dao.findAll());
     }
 
     @FXML
     public void onSearch() {
         String q = searchField.getText();
-        if (q == null || q.isBlank()) { refreshTable(); return; }
+        if (q == null || q.isBlank()) {
+            refresh();
+            return;
+        }
+        // try identifier exact match
         Patient p = dao.findByIdentifier(q);
         if (p != null) {
-            table.setItems(FXCollections.observableArrayList(List.of(p)));
-        } else {
-            // simple name search
-            table.setItems(FXCollections.observableArrayList(dao.findAll().stream().filter(x -> x.getName().toLowerCase().contains(q.toLowerCase())).toList()));
+            list.setAll(p);
+            return;
         }
+        // else name contains
+        List<Patient> found = dao.findByNameContains(q);
+        list.setAll(found);
     }
 
     @FXML
     public void onNew() {
-        // For brevity: open a dialog or another pane to add a patient. Implement as needed.
-        Patient p = new Patient();
-        p.setIdentifier("P" + System.currentTimeMillis());
-        p.setName("Nom Exempel");
-        p.setPhone("00000000");
-        p.setEmail("ex@example.com");
-        dao.insert(p);
-        refreshTable();
+        Patient p = showPatientDialog(null);
+        if (p != null) {
+            // ensure unique identifier
+            if (p.getIdentifier() == null || p.getIdentifier().isBlank()) {
+                p.setIdentifier("P" + System.currentTimeMillis());
+            }
+            dao.insert(p);
+            refresh();
+        }
+    }
+
+    @FXML
+    public void onEdit() {
+        Patient selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            alertInfo("Sélectionnez un patient à modifier.");
+            return;
+        }
+        Patient updated = showPatientDialog(selected);
+        if (updated != null) {
+            dao.update(updated);
+            refresh();
+        }
+    }
+
+    @FXML
+    public void onDelete() {
+        Patient selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            alertInfo("Sélectionnez un patient à supprimer.");
+            return;
+        }
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+        a.setTitle("Suppression");
+        a.setHeaderText("Supprimer le patient " + selected.getName() + " ?");
+        Optional<ButtonType> res = a.showAndWait();
+        if (res.isPresent() && res.get() == ButtonType.OK) {
+            dao.deleteByIdentifier(selected.getIdentifier());
+            refresh();
+        }
+    }
+
+    // crée et affiche un dialog pour créer/modifier un patient
+    private Patient showPatientDialog(Patient p0) {
+        Dialog<Patient> dialog = new Dialog<>();
+        dialog.setTitle(p0 == null ? "Nouveau patient" : "Modifier patient");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField identifierField = new TextField();
+        identifierField.setPromptText("Identifiant");
+        TextField nameField = new TextField();
+        nameField.setPromptText("Nom");
+        TextField birthField = new TextField();
+        birthField.setPromptText("Date de naissance (YYYY-MM-DD)");
+        TextField sexField = new TextField();
+        sexField.setPromptText("Sexe");
+        TextField phoneField = new TextField();
+        phoneField.setPromptText("Téléphone");
+        TextField emailField = new TextField();
+        emailField.setPromptText("Email");
+        TextArea addressArea = new TextArea();
+        addressArea.setPrefRowCount(3);
+        addressArea.setPromptText("Adresse");
+
+        if (p0 != null) {
+            identifierField.setText(p0.getIdentifier());
+            identifierField.setEditable(false); // clé métier non modifiable
+            nameField.setText(p0.getName());
+            birthField.setText(p0.getBirthDate());
+            sexField.setText(p0.getSex());
+            phoneField.setText(p0.getPhone());
+            emailField.setText(p0.getEmail());
+            addressArea.setText(p0.getAddress());
+        }
+
+        GridPane grid = new GridPane();
+        grid.setHgap(8);
+        grid.setVgap(8);
+        grid.add(new Label("Identifiant:"), 0, 0);
+        grid.add(identifierField, 1, 0);
+        grid.add(new Label("Nom:"), 0, 1);
+        grid.add(nameField, 1, 1);
+        grid.add(new Label("Naissance:"), 0, 2);
+        grid.add(birthField, 1, 2);
+        grid.add(new Label("Sexe:"), 0, 3);
+        grid.add(sexField, 1, 3);
+        grid.add(new Label("Téléphone:"), 0, 4);
+        grid.add(phoneField, 1, 4);
+        grid.add(new Label("Email:"), 0, 5);
+        grid.add(emailField, 1, 5);
+        grid.add(new Label("Adresse:"), 0, 6);
+        grid.add(addressArea, 1, 6);
+
+        dialog.getDialogPane().setContent(grid);
+
+        // validation simple
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
+            if (nameField.getText() == null || nameField.getText().isBlank()) {
+                ev.consume();
+                alertInfo("Le nom est requis.");
+            }
+        });
+
+        dialog.setResultConverter(btn -> {
+            if (btn == ButtonType.OK) {
+                Patient p = p0 == null ? new Patient() : p0;
+                p.setIdentifier(identifierField.getText());
+                p.setName(nameField.getText());
+                p.setBirthDate(birthField.getText());
+                p.setSex(sexField.getText());
+                p.setPhone(phoneField.getText());
+                p.setEmail(emailField.getText());
+                p.setAddress(addressArea.getText());
+                return p;
+            }
+            return null;
+        });
+
+        Optional<Patient> result = dialog.showAndWait();
+        return result.orElse(null);
+    }
+
+    private void alertInfo(String msg) {
+        Alert a = new Alert(Alert.AlertType.INFORMATION);
+        a.setTitle("Information");
+        a.setHeaderText(null);
+        a.setContentText(msg);
+        a.showAndWait();
     }
 }

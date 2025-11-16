@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox spacing="8" xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.controller.AppointmentController" style="-fx-padding:10;">
+
+<VBox spacing="8"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.example.controller.AppointmentController"
+      style="-fx-padding:10;">
+
     <HBox spacing="8">
-        <Button text="Nouveau rendez-vous" onAction="#onNew"/>
-        <Button text="Vérifier créneaux" onAction="#onCheck"/>
+        <TextField fx:id="searchField" HBox.hgrow="ALWAYS"
+                   promptText="Rechercher par médecin / date (YYYY-MM-DD)"/>
+        <Button text="Rechercher" onAction="#onSearch"/>
+        <Button text="Nouveau" onAction="#onNew"/>
+        <Button text="Modifier" onAction="#onEdit"/>
+        <Button text="Annuler" onAction="#onCancel"/>
     </HBox>
-    <TableView fx:id="table">
+
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn text="Patient" fx:id="colPatient"/>
             <TableColumn text="Médecin" fx:id="colDoctor"/>
-            <TableColumn text="Début" fx:id="colStart"/>
-            <TableColumn text="Fin" fx:id="colEnd"/>
+            <TableColumn text="Date" fx:id="colDate"/>
+            <TableColumn text="Heure" fx:id="colTime"/>
             <TableColumn text="Statut" fx:id="colStatus"/>
         </columns>
     </TableView>

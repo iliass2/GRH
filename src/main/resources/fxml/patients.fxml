@@ -1,18 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox spacing="8" xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.controller.PatientController" style="-fx-padding:10;">
+
+<VBox spacing="8"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.example.controller.PatientController"
+      style="-fx-padding:10;">
+
     <HBox spacing="8">
-        <TextField fx:id="searchField" promptText="Rechercher par nom ou identifiant"/>
+        <TextField fx:id="searchField" promptText="Rechercher par nom ou identifiant" HBox.hgrow="ALWAYS"/>
         <Button text="Rechercher" onAction="#onSearch"/>
         <Button text="Nouveau" onAction="#onNew"/>
+        <Button text="Modifier" onAction="#onEdit"/>
+        <Button text="Supprimer" onAction="#onDelete"/>
     </HBox>
-    <TableView fx:id="table">
+
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn text="Identifiant" fx:id="colIdentifier"/>
-            <TableColumn text="Nom" fx:id="colName"/>
-            <TableColumn text="Téléphone" fx:id="colPhone"/>
-            <TableColumn text="Email" fx:id="colEmail"/>
+            <TableColumn text="Identifiant" fx:id="colIdentifier" prefWidth="120"/>
+            <TableColumn text="Nom" fx:id="colName" prefWidth="200"/>
+            <TableColumn text="Téléphone" fx:id="colPhone" prefWidth="130"/>
+            <TableColumn text="Email" fx:id="colEmail" prefWidth="200"/>
         </columns>
     </TableView>
 </VBox>

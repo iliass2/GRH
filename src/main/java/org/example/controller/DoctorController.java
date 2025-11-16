@@ -1,52 +1,165 @@
 package org.example.controller;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
 import org.example.dao.DoctorDAO;
 import org.example.model.Doctor;
-import javafx.collections.FXCollections;
-import javafx.fxml.FXML;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.util.List;
+import java.util.Optional;
 
 public class DoctorController {
+
     @FXML private TextField searchField;
     @FXML private TableView<Doctor> table;
-    @FXML private TableColumn<Doctor, String> colId;
+    @FXML private TableColumn<Doctor, String> colIdentifier;
     @FXML private TableColumn<Doctor, String> colName;
-    @FXML private TableColumn<Doctor, String> colSpec;
+    @FXML private TableColumn<Doctor, String> colSpeciality;
+    @FXML private TableColumn<Doctor, String> colPhone;
 
     private final DoctorDAO dao = new DoctorDAO();
+    private final ObservableList<Doctor> list = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
-        colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colName.setCellValueFactory(new PropertyValueFactory<>("name"));
-        colSpec.setCellValueFactory(new PropertyValueFactory<>("specialty"));
+        colIdentifier.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("identifier"));
+        colName.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("name"));
+        colSpeciality.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("speciality"));
+        colPhone.setCellValueFactory(new javafx.scene.control.cell.PropertyValueFactory<>("phone"));
+
+        table.setItems(list);
         refresh();
     }
 
     private void refresh() {
-        List<Doctor> list = dao.findAll();
-        table.setItems(FXCollections.observableArrayList(list));
+        list.setAll(dao.findAll());
     }
 
     @FXML
     public void onSearch() {
         String q = searchField.getText();
-        if (q == null || q.isBlank()) { refresh(); return; }
-        table.setItems(FXCollections.observableArrayList(dao.findAll().stream().filter(d -> d.getName().toLowerCase().contains(q.toLowerCase()) || d.getSpecialty().toLowerCase().contains(q.toLowerCase())).toList()));
+        if (q == null || q.isBlank()) {
+            refresh();
+            return;
+        }
+        list.setAll(dao.findByNameOrSpeciality(q));
     }
 
     @FXML
     public void onNew() {
-        Doctor d = new Doctor();
-        d.setName("Dr Exemple");
-        d.setSpecialty("Généraliste");
-        dao.insert(d);
-        refresh();
+        Doctor d = showDoctorDialog(null);
+        if (d != null) {
+            d.setIdentifier("D" + System.currentTimeMillis());
+            dao.insert(d);
+            refresh();
+        }
+    }
+
+    @FXML
+    public void onEdit() {
+        Doctor d = table.getSelectionModel().getSelectedItem();
+        if (d == null) {
+            alert("Sélectionnez un médecin.");
+            return;
+        }
+        Doctor updated = showDoctorDialog(d);
+        if (updated != null) {
+            dao.update(updated);
+            refresh();
+        }
+    }
+
+    @FXML
+    public void onDelete() {
+        Doctor d = table.getSelectionModel().getSelectedItem();
+        if (d == null) {
+            alert("Sélectionnez un médecin.");
+            return;
+        }
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+        a.setHeaderText("Supprimer " + d.getName() + " ?");
+        Optional<ButtonType> r = a.showAndWait();
+        if (r.isPresent() && r.get() == ButtonType.OK) {
+            dao.delete(d.getIdentifier());
+            refresh();
+        }
+    }
+
+    private Doctor showDoctorDialog(Doctor d0) {
+        Dialog<Doctor> dialog = new Dialog<>();
+        dialog.setTitle(d0 == null ? "Nouveau médecin" : "Modifier médecin");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        TextField nameF = new TextField();
+        nameF.setPromptText("Nom");
+
+        TextField specF = new TextField();
+        specF.setPromptText("Spécialité");
+
+        TextField phoneF = new TextField();
+        phoneF.setPromptText("Téléphone");
+
+        TextField emailF = new TextField();
+        emailF.setPromptText("Email");
+
+        TextField daysF = new TextField();
+        daysF.setPromptText("Jours de travail");
+
+        TextField hoursF = new TextField();
+        hoursF.setPromptText("Heures de travail");
+
+        if (d0 != null) {
+            nameF.setText(d0.getName());
+            specF.setText(d0.getSpeciality());
+            phoneF.setText(d0.getPhone());
+            emailF.setText(d0.getEmail());
+            daysF.setText(d0.getWorkDays());
+            hoursF.setText(d0.getWorkHours());
+        }
+
+        GridPane grid = new GridPane();
+        grid.setHgap(8);
+        grid.setVgap(8);
+        grid.add(new Label("Nom:"), 0, 0);
+        grid.add(nameF, 1, 0);
+        grid.add(new Label("Spécialité:"), 0, 1);
+        grid.add(specF, 1, 1);
+        grid.add(new Label("Téléphone:"), 0, 2);
+        grid.add(phoneF, 1, 2);
+        grid.add(new Label("Email:"), 0, 3);
+        grid.add(emailF, 1, 3);
+        grid.add(new Label("Jours:"), 0, 4);
+        grid.add(daysF, 1, 4);
+        grid.add(new Label("Heures:"), 0, 5);
+        grid.add(hoursF, 1, 5);
+
+        dialog.getDialogPane().setContent(grid);
+
+        dialog.setResultConverter(btn -> {
+            if (btn == ButtonType.OK) {
+                Doctor d = d0 == null ? new Doctor() : d0;
+                d.setName(nameF.getText());
+                d.setSpeciality(specF.getText());
+                d.setPhone(phoneF.getText());
+                d.setEmail(emailF.getText());
+                d.setWorkDays(daysF.getText());
+                d.setWorkHours(hoursF.getText());
+                return d;
+            }
+            return null;
+        });
+
+        Optional<Doctor> res = dialog.showAndWait();
+        return res.orElse(null);
+    }
+
+    private void alert(String msg) {
+        Alert a = new Alert(Alert.AlertType.INFORMATION);
+        a.setHeaderText(null);
+        a.setContentText(msg);
+        a.showAndWait();
     }
 }
-
