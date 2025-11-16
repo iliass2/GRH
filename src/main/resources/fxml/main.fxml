@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.controller.MainController">
+    <top>
+        <ToolBar>
+            <Button text="Patients" onAction="#showPatients"/>
+            <Button text="Médecins" onAction="#showDoctors"/>
+            <Button text="Rendez-vous" onAction="#showAppointments"/>
+        </ToolBar>
+    </top>
+    <center>
+        <StackPane fx:id="contentPane"/>
+    </center>
+</BorderPane>

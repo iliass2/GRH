@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="8" xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.controller.DoctorController" style="-fx-padding:10;">
+    <HBox spacing="8">
+        <TextField fx:id="searchField" promptText="Rechercher par nom ou spécialité"/>
+        <Button text="Rechercher" onAction="#onSearch"/>
+        <Button text="Nouveau" onAction="#onNew"/>
+    </HBox>
+    <TableView fx:id="table">
+        <columns>
+            <TableColumn text="ID" fx:id="colId"/>
+            <TableColumn text="Nom" fx:id="colName"/>
+            <TableColumn text="Spécialité" fx:id="colSpec"/>
+        </columns>
+    </TableView>
+</VBox>

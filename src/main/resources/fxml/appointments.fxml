@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="8" xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.controller.AppointmentController" style="-fx-padding:10;">
+    <HBox spacing="8">
+        <Button text="Nouveau rendez-vous" onAction="#onNew"/>
+        <Button text="Vérifier créneaux" onAction="#onCheck"/>
+    </HBox>
+    <TableView fx:id="table">
+        <columns>
+            <TableColumn text="Patient" fx:id="colPatient"/>
+            <TableColumn text="Médecin" fx:id="colDoctor"/>
+            <TableColumn text="Début" fx:id="colStart"/>
+            <TableColumn text="Fin" fx:id="colEnd"/>
+            <TableColumn text="Statut" fx:id="colStatus"/>
+        </columns>
+    </TableView>
+</VBox>
