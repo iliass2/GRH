@@ -107,4 +107,34 @@ public class AppointmentDAO {
         a.setStatus(d.getString("status"));
         return a;
     }
+    public List<Appointment> findByDate(String date) {
+        List<Appointment> list = new ArrayList<>();
+        for (Document d : col.find(eq("date", date))) {
+            list.add(docToAppointment(d));
+        }
+        return list;
+    }
+    public List<Appointment> findByDoctorAndDate(String doctorId, String date) {
+        List<Appointment> list = new ArrayList<>();
+        for (Document d : col.find(and(
+                eq("doctorId", doctorId),
+                eq("date", date)
+        ))) {
+            list.add(docToAppointment(d));
+        }
+        return list;
+    }
+    public List<String> getTakenSlots(String doctorId, String date) {
+        List<String> times = new ArrayList<>();
+
+        for (Document d : col.find(and(
+                eq("doctorId", doctorId),
+                eq("date", date)
+        ))) {
+            times.add(d.getString("time"));
+        }
+
+        return times;
+    }
+
 }

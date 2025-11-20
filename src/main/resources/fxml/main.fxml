@@ -7,6 +7,7 @@
             <Button text="Patients" onAction="#showPatients"/>
             <Button text="Médecins" onAction="#showDoctors"/>
             <Button text="Rendez-vous" onAction="#showAppointments"/>
+            <Button text="Rapports et Requêtes" onAction="#showReports"/>
         </ToolBar>
     </top>
     <center>

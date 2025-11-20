@@ -22,6 +22,11 @@ public class MainController {
     public void showDoctors() {
         loadPane("/fxml/doctors.fxml");
     }
+    @FXML
+    public void showReports() {
+        loadPane("/fxml/reports.fxml");
+    }
+
 
     @FXML
     public void showAppointments() {

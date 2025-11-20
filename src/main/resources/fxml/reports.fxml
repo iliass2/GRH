@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="15"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.example.controller.ReportsController"
+      style="-fx-padding:20;">
+
+    <Label text="Rapports et Requêtes"
+           style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <DatePicker fx:id="datePicker" promptText="Choisir une date"/>
+
+    <ToolBar>
+        <Button text="Lister les rendez-vous d’un jour donné" onAction="#listAppointmentsByDate"/>
+    <Button text="Nombre de rendez-vous par médecin" onAction="#countByDoctor"/>
+    <Button text="Patients ayant plusieurs visites récentes" onAction="#findFrequentPatients"/>
+    <Button text="Créneaux horaires disponibles" onAction="#showAvailableSlots"/>
+    </ToolBar>
+    <TextArea fx:id="output" prefHeight="300"/>
+</VBox>
