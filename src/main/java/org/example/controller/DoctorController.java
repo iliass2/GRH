@@ -7,7 +7,17 @@ import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import org.example.dao.DoctorDAO;
 import org.example.model.Doctor;
-
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import org.example.dao.DoctorDAO;
+import org.example.model.Doctor;
+import java.util.Optional;
+// ... vos autres imports existants
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +29,7 @@ public class DoctorController {
     @FXML private TableColumn<Doctor, String> colName;
     @FXML private TableColumn<Doctor, String> colSpeciality;
     @FXML private TableColumn<Doctor, String> colPhone;
-
+   
     private final DoctorDAO dao = new DoctorDAO();
     private final ObservableList<Doctor> list = FXCollections.observableArrayList();
 
@@ -37,6 +47,65 @@ public class DoctorController {
     private void refresh() {
         list.setAll(dao.findAll());
     }
+       // Ajouter un attribut pour stocker le stage
+    private Stage currentStage;
+
+    // Ajouter un setter pour définir le stage
+    public void setStage(Stage stage) {
+        this.currentStage = stage;
+    }
+    private Stage dialogStage;
+
+    public void setDialogStage(Stage stage) {
+        this.dialogStage = stage;
+    }
+
+
+    public void onNew() {
+        Doctor d = showDoctorDialog(null);
+        if (d != null) {
+            // ensure unique identifier
+            if (d.getIdentifier() == null || d.getIdentifier().isBlank()) {
+                d.setIdentifier("D" + System.currentTimeMillis());
+            }
+            dao.insert(d);
+            refresh();
+            // Fermer la fenêtre
+            if (dialogStage != null) {
+                dialogStage.close();
+            }
+            
+           
+        }
+    }
+
+    private void returnToDashboard() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/dashbord.fxml"));
+            Parent root = loader.load();
+            
+            // Récupérer le contrôleur et rafraîchir
+            DashboardController controller = loader.getController();
+            controller.onRefresh();
+            
+            // Utiliser le stage stocké
+            if (currentStage != null) {
+                currentStage.setScene(new Scene(root, 1000, 700));
+                currentStage.setTitle("Gestionnaire de Rendez-vous Hospitaliers (GRH)");
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            alertInfo("Erreur lors du retour au dashboard: " + e.getMessage());
+        }
+    }
+    private void alertInfo(String message) {
+    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+    alert.setTitle("Information");
+    alert.setHeaderText(null);
+    alert.setContentText(message);
+    alert.showAndWait();
+}
 
     @FXML
     public void onSearch() {
@@ -49,7 +118,7 @@ public class DoctorController {
     }
 
     @FXML
-    public void onNew() {
+    public void onNewD() {
         Doctor d = showDoctorDialog(null);
         if (d != null) {
             d.setIdentifier("D" + System.currentTimeMillis());
@@ -88,7 +157,7 @@ public class DoctorController {
         }
     }
 
-    private Doctor showDoctorDialog(Doctor d0) {
+    public Doctor showDoctorDialog(Doctor d0) {
         Dialog<Doctor> dialog = new Dialog<>();
         dialog.setTitle(d0 == null ? "Nouveau médecin" : "Modifier médecin");
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);

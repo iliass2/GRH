@@ -10,7 +10,10 @@ import org.example.model.Patient;
 
 import java.util.List;
 import java.util.Optional;
-
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 public class PatientController {
     @FXML private TextField searchField;
     @FXML private TableView<Patient> table;
@@ -65,6 +68,38 @@ public class PatientController {
             }
             dao.insert(p);
             refresh();
+            returnToDashboard();
+        }
+    }
+    public void returnToDashboard() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/dashboard.fxml"));
+            Parent root = loader.load();
+            
+            // Récupérer le contrôleur et rafraîchir
+            DashboardController controller = loader.getController();
+            controller.onRefresh();
+            
+            // Obtenir le stage depuis n'importe quelle fenêtre ouverte
+            Stage stage = null;
+            
+            // Essayer d'obtenir le stage depuis les fenêtres ouvertes
+            for (javafx.stage.Window window : javafx.stage.Window.getWindows()) {
+                if (window instanceof Stage && window.isShowing()) {
+                    stage = (Stage) window;
+                    break;
+                }
+            }
+            
+            // Si on a trouvé un stage, changer la scène
+            if (stage != null) {
+                stage.setScene(new Scene(root, 1000, 700));
+                stage.setTitle("Gestionnaire de Rendez-vous Hospitaliers (GRH)");
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            alertInfo("Erreur lors du retour au dashboard: " + e.getMessage());
         }
     }
 
@@ -100,7 +135,7 @@ public class PatientController {
     }
 
     // crée et affiche un dialog pour créer/modifier un patient
-    private Patient showPatientDialog(Patient p0) {
+    public Patient showPatientDialog(Patient p0) {
         Dialog<Patient> dialog = new Dialog<>();
         dialog.setTitle(p0 == null ? "Nouveau patient" : "Modifier patient");
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);

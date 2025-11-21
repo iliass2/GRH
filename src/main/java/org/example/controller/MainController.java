@@ -7,16 +7,23 @@ import java.io.IOException;
 public class MainController {
     @FXML
     private StackPane contentPane;
+    
 
     @FXML
     public void initialize() {
         showPatients();
+    }
+    @FXML
+    public void showHome() {
+        loadPane("/fxml/dashboard.fxml");  
+        System.out.println("hhhhhhhhhhhhhhhhhhhhhhhhhh");// Au lieu de home.fxml
     }
 
     @FXML
     public void showPatients() {
         loadPane("/fxml/patients.fxml");
     }
+
 
     @FXML
     public void showDoctors() {
@@ -41,4 +48,5 @@ public class MainController {
             e.printStackTrace();
         }
     }
+    
 }

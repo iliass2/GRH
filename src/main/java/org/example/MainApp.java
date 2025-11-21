@@ -10,7 +10,7 @@ import javafx.stage.Stage;
 public class MainApp extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/dashboard.fxml"));
         Parent root = loader.load();
         primaryStage.setTitle("Gestionnaire de Rendez-vous Hospitaliers (GRH)");
         primaryStage.setScene(new Scene(root, 1000, 700));

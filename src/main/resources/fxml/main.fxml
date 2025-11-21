@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.controller.MainController">
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="org.example.controller.MainController">
+
+    <stylesheets>
+        <URL value="@../style.css"/>
+        <URL value="@../css/dashboard-style.css"/>
+    </stylesheets>
+
     <top>
         <ToolBar>
             <Button text="Patients" onAction="#showPatients"/>
@@ -10,6 +18,7 @@
             <Button text="Rapports et Requêtes" onAction="#showReports"/>
         </ToolBar>
     </top>
+
     <center>
         <StackPane fx:id="contentPane"/>
     </center>

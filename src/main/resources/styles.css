@@ -1,3 +1,26 @@
 .root {
 -fx-font-family: "Segoe UI", Arial, sans-serif;
 }
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dashboard-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.dashboard-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dashboard-scroll .scroll-bar:vertical {
+    -fx-pref-width: 12px;
+}
+
+.dashboard-scroll .scroll-bar:horizontal {
+    -fx-pref-height: 12px;
+}

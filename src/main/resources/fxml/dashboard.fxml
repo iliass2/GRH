@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.controller.DashboardController" 
+            styleClass="dashboard-root">
+
+    <!-- En-tête avec informations (reste fixe en haut) -->
+    <top>
+        <VBox styleClass="dashboard-header" spacing="10">
+            <padding>
+                <Insets top="20" right="30" bottom="20" left="30"/>
+            </padding>
+
+            <!-- Titre et date -->
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Label text="🏥 Tableau de Bord - Gestion Hospitalière" styleClass="dashboard-title">
+                    <font>
+                        <Font name="System Bold" size="28"/>
+                    </font>
+                </Label>
+                <Region HBox.hgrow="ALWAYS"/>
+                <VBox alignment="CENTER_RIGHT">
+                    <Label fx:id="lblDate" text="Lundi 20 Décembre 2024" styleClass="date-label">
+                        <font>
+                            <Font size="14"/>
+                        </font>
+                    </Label>
+                    <Label fx:id="lblTime" text="14:30" styleClass="time-label">
+                        <font>
+                            <Font name="System Bold" size="16"/>
+                        </font>
+                    </Label>
+                </VBox>
+            </HBox>
+
+            <!-- Statistiques rapides -->
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <VBox styleClass="stat-box-mini" spacing="5" alignment="CENTER">
+                    <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+                    <Label text="👥" style="-fx-font-size: 30px;"/>
+                    <Label fx:id="lblTotalPatients" text="0" styleClass="stat-number">
+                        <font><Font name="System Bold" size="24"/></font>
+                    </Label>
+                    <Label text="Patients" styleClass="stat-label"/>
+                </VBox>
+
+                <VBox styleClass="stat-box-mini" spacing="5" alignment="CENTER">
+                    <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+                    <Label text="👨‍⚕️" style="-fx-font-size: 30px;"/>
+                    <Label fx:id="lblTotalDoctors" text="0" styleClass="stat-number">
+                        <font><Font name="System Bold" size="24"/></font>
+                    </Label>
+                    <Label text="Médecins" styleClass="stat-label"/>
+                </VBox>
+
+                <VBox styleClass="stat-box-mini stat-box-today" spacing="5" alignment="CENTER">
+                    <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+                    <Label text="📅" style="-fx-font-size: 30px;"/>
+                    <Label fx:id="lblTodayAppointments" text="0" styleClass="stat-number-today">
+                        <font><Font name="System Bold" size="24"/></font>
+                    </Label>
+                    <Label text="RDV Aujourd'hui" styleClass="stat-label"/>
+                </VBox>
+
+                <VBox styleClass="stat-box-mini" spacing="5" alignment="CENTER">
+                    <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+                    <Label text="⏰" style="-fx-font-size: 30px;"/>
+                    <Label fx:id="lblUpcomingAppointments" text="0" styleClass="stat-number">
+                        <font><Font name="System Bold" size="24"/></font>
+                    </Label>
+                    <Label text="RDV à venir" styleClass="stat-label"/>
+                </VBox>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- Contenu principal avec ScrollPane -->
+    <center>
+        <ScrollPane fitToWidth="true" fitToHeight="true" 
+                    hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED"
+                    styleClass="dashboard-scroll">
+            <content>
+                <GridPane hgap="20" vgap="20" styleClass="dashboard-content">
+                    <padding>
+                        <Insets top="20" right="30" bottom="20" left="30"/>
+                    </padding>
+
+                    <!-- Colonne 1 : Actions rapides -->
+                    <VBox spacing="20" GridPane.columnIndex="0" GridPane.rowIndex="0" prefWidth="350">
+                        
+                      <!-- Réserver un rendez-vous -->
+                       <!-- Réserver un rendez-vous -->
+                        <VBox styleClass="action-card" spacing="15">
+                            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                            
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="📅" style="-fx-font-size: 24px;"/>
+                                <Label text="Réserver un Rendez-vous" styleClass="card-title">
+                                    <font><Font name="System Bold" size="18"/></font>
+                                </Label>
+                            </HBox>
+
+                            <Separator/>
+
+                            <VBox spacing="10">
+                                <!-- Étape 1: Sélectionner le patient -->
+                                <Label text="Sélectionner un patient:" styleClass="step-label">
+                                    <font><Font name="System Bold" size="14"/></font>
+                                </Label>
+                                <ComboBox fx:id="cmbPatient" prefWidth="300" promptText="Choisir un patient..."/>
+
+                                <Separator style="-fx-padding: 5 0 5 0;"/>
+
+                                <!-- Étape 2: Choisir la spécialité (NOUVEAU) -->
+                                <Label text="Choisir la spécialité médicale:" styleClass="step-label">
+                                    <font><Font name="System Bold" size="14"/></font>
+                                </Label>
+                                <ComboBox fx:id="cmbSpecialty" 
+                                        prefWidth="300" 
+                                        promptText="Toutes les spécialités"
+                                        onAction="#onSpecialtySelected"/>
+
+                                <Separator style="-fx-padding: 5 0 5 0;"/>
+
+                                <!-- Étape 3: Choisir la date -->
+                                <Label text="Choisir la date du rendez-vous:" styleClass="step-label">
+                                    <font><Font name="System Bold" size="14"/></font>
+                                </Label>
+                                <DatePicker fx:id="datePickerRdv" 
+                                            prefWidth="300" 
+                                            promptText="JJ/MM/AAAA"
+                                            onAction="#onDateSelected"/>
+
+                                <!-- Étape 4: Choisir l'heure -->
+                                <Label text="Choisir l'heure:" styleClass="step-label">
+                                    <font><Font name="System Bold" size="14"/></font>
+                                </Label>
+                                <ComboBox fx:id="cmbTime" 
+                                        prefWidth="300" 
+                                        promptText="Choisir une heure..."
+                                        onAction="#onTimeSelected"/>
+
+                                <Separator style="-fx-padding: 5 0 5 0;"/>
+
+                                <!-- Étape 5: Médecins disponibles -->
+                                <VBox fx:id="vboxDoctorSelection" spacing="10" visible="false" managed="false">
+                                    <HBox alignment="CENTER_LEFT" spacing="10">
+                                        <Label text="Médecins disponibles:" styleClass="step-label">
+                                            <font><Font name="System Bold" size="14"/></font>
+                                        </Label>
+                                        <Label fx:id="lblAvailableDoctorsCount" 
+                                            text="(0 médecins)" 
+                                            styleClass="doctor-count-label"
+                                            style="-fx-text-fill: #27ae60;"/>
+                                    </HBox>
+
+                                    <!-- Filtres actifs (NOUVEAU) -->
+                                    <HBox fx:id="hboxActiveFilters" 
+                                        spacing="10" 
+                                        visible="false" 
+                                        managed="false"
+                                        style="-fx-background-color: #e3f2fd; -fx-padding: 10; -fx-background-radius: 5;">
+                                        <Label text="🔍 Filtres actifs:" style="-fx-font-weight: bold;"/>
+                                        <Label fx:id="lblActiveSpecialty" 
+                                            text="" 
+                                            style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-padding: 3 8; -fx-background-radius: 10;"/>
+                                        <Button fx:id="btnClearSpecialty" 
+                                                text="✕" 
+                                                onAction="#onClearSpecialtyFilter"
+                                                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 2 6; -fx-background-radius: 10; -fx-cursor: hand;"
+                                                visible="false"
+                                                managed="false"/>
+                                    </HBox>
+
+                                    <!-- Message si aucun médecin disponible -->
+                                    <HBox fx:id="hboxNoDoctors" 
+                                        alignment="CENTER" 
+                                        spacing="10" 
+                                        visible="false" 
+                                        managed="false"
+                                        style="-fx-background-color: #fff3cd; -fx-padding: 15; -fx-background-radius: 5;">
+                                        <Label text="⚠️" style="-fx-font-size: 24px;"/>
+                                        <VBox spacing="5">
+                                            <Label text="Aucun médecin disponible" 
+                                                style="-fx-font-weight: bold; -fx-text-fill: #856404;"/>
+                                            <Label fx:id="lblNoDoctorsMessage"
+                                                text="Veuillez choisir une autre date, heure ou spécialité" 
+                                                style="-fx-text-fill: #856404; -fx-font-size: 12px;"/>
+                                        </VBox>
+                                    </HBox>
+
+                                    <!-- Liste des médecins disponibles -->
+                                    <ComboBox fx:id="cmbDoctor" 
+                                            prefWidth="300" 
+                                            promptText="Sélectionner un médecin disponible..."/>
+
+                                    <!-- Informations du médecin sélectionné -->
+                                    <VBox fx:id="vboxDoctorInfo" 
+                                        spacing="8" 
+                                        visible="false" 
+                                        managed="false"
+                                        style="-fx-background-color: #e8f5e9; -fx-padding: 15; -fx-background-radius: 5;">
+                                        <HBox alignment="CENTER_LEFT" spacing="10">
+                                            <Label text="👨‍⚕️" style="-fx-font-size: 20px;"/>
+                                            <VBox spacing="3">
+                                                <Label fx:id="lblDoctorName" 
+                                                    text="Dr. Nom du médecin" 
+                                                    style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+                                                <Label fx:id="lblDoctorSpecialty" 
+                                                    text="Spécialité" 
+                                                    style="-fx-text-fill: #555; -fx-font-size: 12px;"/>
+                                                <Label fx:id="lblDoctorPhone" 
+                                                    text="📞 Téléphone" 
+                                                    style="-fx-text-fill: #777; -fx-font-size: 11px;"/>
+                                            </VBox>
+                                        </HBox>
+                                    </VBox>
+                                </VBox>
+
+                                <!-- Résumé de la réservation -->
+                                <VBox fx:id="vboxSummary" 
+                                    spacing="10" 
+                                    visible="false" 
+                                    managed="false"
+                                    style="-fx-background-color: #e3f2fd; -fx-padding: 15; -fx-background-radius: 5;">
+                                    <Label text="📋 Résumé de la réservation" 
+                                        style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+                                    <Separator/>
+                                    <HBox spacing="10">
+                                        <Label text="Patient:" style="-fx-font-weight: bold; -fx-min-width: 90px;"/>
+                                        <Label fx:id="lblSummaryPatient" text="-" wrapText="true"/>
+                                    </HBox>
+                                    <HBox spacing="10">
+                                        <Label text="Spécialité:" style="-fx-font-weight: bold; -fx-min-width: 90px;"/>
+                                        <Label fx:id="lblSummarySpecialty" text="-"/>
+                                    </HBox>
+                                    <HBox spacing="10">
+                                        <Label text="Date:" style="-fx-font-weight: bold; -fx-min-width: 90px;"/>
+                                        <Label fx:id="lblSummaryDate" text="-"/>
+                                    </HBox>
+                                    <HBox spacing="10">
+                                        <Label text="Heure:" style="-fx-font-weight: bold; -fx-min-width: 90px;"/>
+                                        <Label fx:id="lblSummaryTime" text="-"/>
+                                    </HBox>
+                                    <HBox spacing="10">
+                                        <Label text="Médecin:" style="-fx-font-weight: bold; -fx-min-width: 90px;"/>
+                                        <Label fx:id="lblSummaryDoctor" text="-" wrapText="true"/>
+                                    </HBox>
+                                </VBox>
+
+                                <!-- Boutons d'action -->
+                                <HBox spacing="10" alignment="CENTER">
+                                    <Button text="🔄 Réinitialiser" 
+                                            onAction="#onResetForm" 
+                                            styleClass="btn-reset" 
+                                            prefWidth="140" 
+                                            prefHeight="35"/>
+                                    
+                                    <Button fx:id="btnBookAppointment"
+                                            text="✅ Confirmer le RDV" 
+                                            onAction="#onBookAppointment" 
+                                            styleClass="btn-book" 
+                                            prefWidth="140" 
+                                            prefHeight="35"
+                                            disable="true">
+                                        <font><Font name="System Bold" size="13"/></font>
+                                    </Button>
+                                </HBox>
+
+                                <!-- Message de progression -->
+                                <Label fx:id="lblProgressMessage" 
+                                    text="Veuillez sélectionner un patient pour commencer" 
+                                    style="-fx-text-fill: #777; -fx-font-size: 11px; -fx-font-style: italic;"
+                                    wrapText="true"
+                                    alignment="CENTER"
+                                    textAlignment="CENTER"/>
+                            </VBox>
+                        </VBox>
+                        <!-- Accès rapide -->
+                        <VBox styleClass="action-card" spacing="15">
+                            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                            
+                            <Label text="🚀 Accès Rapide" styleClass="card-title">
+                                <font><Font name="System Bold" size="18"/></font>
+                            </Label>
+
+                            <Separator/>
+
+                            <Button text="👥 Voir Tous les Patients" 
+                                    onAction="#showPatients" 
+                                    styleClass="btn-quick-access" 
+                                    prefWidth="300"/>
+                            
+                            <Button text="👨‍⚕️ Voir Tous les Médecins" 
+                                    onAction="#showDoctors" 
+                                    styleClass="btn-quick-access" 
+                                    prefWidth="300"/>
+                            
+                            <Button text="📋 Tous les Rendez-vous" 
+                                    onAction="#showAppointments" 
+                                    styleClass="btn-quick-access" 
+                                    prefWidth="300"/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- Colonne 2 : Liste des patients, médecins et RDV -->
+                    <VBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="650">
+                        
+                        <!-- Liste des patients -->
+                        <VBox styleClass="list-card" spacing="10" VBox.vgrow="ALWAYS" prefHeight="1400">
+                            <padding><Insets top="1" right="15" bottom="1" left="15"/></padding>
+                            
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="👥" style="-fx-font-size: 24px;"/>
+                                <Label text="Liste des Patients" styleClass="card-title">
+                                    <font><Font name="System Bold" size="18"/></font>
+                                </Label>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="➕ Nouveau" onAction="#showPatients" styleClass="btn-add-small"/>
+                            </HBox>
+
+                            <Separator/>
+
+                            <TextField fx:id="txtSearchPatient" 
+                                       promptText="🔍 Rechercher un patient..." 
+                                       onKeyReleased="#onSearchPatient"/>
+
+                            <TableView fx:id="tablePatients" VBox.vgrow="ALWAYS" prefHeight="800" prefWidth="1600">
+                                <columns>
+                                    <TableColumn fx:id="colPatientId" text="ID" prefWidth="80"/>
+                                    <TableColumn fx:id="colPatientName" text="Nom" prefWidth="200"/>
+                                    <TableColumn fx:id="colPatientPhone" text="Téléphone" prefWidth="150"/>
+                                    <TableColumn fx:id="colPatientEmail" text="Email" prefWidth="200"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+
+                        <!-- Liste des médecins -->
+                        <VBox styleClass="list-card" spacing="10" VBox.vgrow="ALWAYS" prefHeight="1400">
+                            <padding><Insets top="1" right="15" bottom="1" left="15"/></padding>
+                            
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="👨‍⚕️" style="-fx-font-size: 24px;"/>
+                                <Label text="Liste des Médecins" styleClass="card-title">
+                                    <font><Font name="System Bold" size="18"/></font>
+                                </Label>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="➕ Nouveau" onAction="#onAddDoctor" styleClass="btn-add-small"/>
+                            </HBox>
+
+                            <Separator/>
+
+                            <TextField fx:id="txtSearchDoctor" 
+                                       promptText="🔍 Rechercher un médecin..." 
+                                       onKeyReleased="#onSearchDoctor"/>
+
+                            <TableView fx:id="tableDoctors" VBox.vgrow="ALWAYS" prefHeight="800" prefWidth="1600">
+                                <columns>
+                                    <TableColumn fx:id="colDoctorId" text="ID" prefWidth="80"/>
+                                    <TableColumn fx:id="colDoctorName" text="Nom" prefWidth="200"/>
+                                    <TableColumn fx:id="colDoctorSpeciality" text="Spécialité" prefWidth="150"/>
+                                    <TableColumn fx:id="colDoctorPhone" text="Téléphone" prefWidth="200"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+
+                        <!-- Mes rendez-vous -->
+                        <VBox styleClass="list-card" spacing="5" VBox.vgrow="ALWAYS" prefHeight="1400">
+                            <padding><Insets top="1" right="15" bottom="1" left="15"/></padding>
+                            
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="📅" style="-fx-font-size: 24px;"/>
+                                <Label text="Rendez-vous Programmés" styleClass="card-title">
+                                    <font><Font name="System Bold" size="18"/></font>
+                                </Label>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="🔄 Rafraîchir" onAction="#onRefresh" styleClass="btn-refresh-small"/>
+                            </HBox>
+
+                            <Separator/>
+
+                            <HBox spacing="10">
+                                <Button text="Tous" onAction="#onFilterAll" styleClass="btn-filter"/>
+                                <Button text="Aujourd'hui" onAction="#onFilterToday" styleClass="btn-filter-active"/>
+                                <Button text="Cette semaine" onAction="#onFilterWeek" styleClass="btn-filter"/>
+                            </HBox>
+
+                            <TableView fx:id="tableAppointments" VBox.vgrow="ALWAYS" prefHeight="800" prefWidth="1600">
+                                <columns>
+                                    <TableColumn fx:id="colApptPatient" text="Patient" prefWidth="120"/>
+                                    <TableColumn fx:id="colApptDoctor" text="Médecin" prefWidth="120"/>
+                                    <TableColumn fx:id="colApptDate" text="Date" prefWidth="100"/>
+                                    <TableColumn fx:id="colApptTime" text="Heure" prefWidth="80"/>
+                                    <TableColumn fx:id="colApptStatus" text="Statut" prefWidth="100"/>
+                                    <TableColumn fx:id="colApptActions" text="Actions" prefWidth="110"/>
+                                </columns>
+                            </TableView>
+
+                            <HBox spacing="10" alignment="CENTER_RIGHT">
+                                <Button text="📋 Voir Détails" 
+                                        onAction="#onViewAppointmentDetails" 
+                                        styleClass="btn-details"/>
+                                <Button text="✏️ Modifier" 
+                                        onAction="#onEditAppointment" 
+                                        styleClass="btn-edit"/>
+                                <Button text="❌ Annuler RDV" 
+                                        onAction="#onCancelAppointment" 
+                                        styleClass="btn-cancel"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </GridPane>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>
