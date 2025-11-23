@@ -37,4 +37,10 @@ public class Doctor {
 
     public String getWorkHours() { return workHours; }
     public void setWorkHours(String workHours) { this.workHours = workHours; }
+    
+    
+    // Méthode utilitaire pour vérifier le rôle
+    public boolean isAdmin() {
+        return "Admin".equalsIgnoreCase(this.speciality);
+    }
 }

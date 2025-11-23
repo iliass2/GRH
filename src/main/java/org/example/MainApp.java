@@ -6,17 +6,17 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-
 public class MainApp extends Application {
+
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/dashboard.fxml"));
-        Parent root = loader.load();
-        primaryStage.setTitle("Gestionnaire de Rendez-vous Hospitaliers (GRH)");
-        primaryStage.setScene(new Scene(root, 1000, 700));
+        // Charger l'écran de connexion
+        Parent root = FXMLLoader.load(getClass().getResource("/fxml/Login.fxml"));
+        primaryStage.setTitle("GRH - Connexion");
+        primaryStage.setScene(new Scene(root, 500, 600));
+        primaryStage.setResizable(true);
         primaryStage.show();
     }
-
 
     public static void main(String[] args) {
         launch(args);

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.mongodb.client.model.Filters.eq;
+import static com.mongodb.client.model.Filters.and;
 
 public class DoctorDAO {
 
@@ -32,6 +33,31 @@ public class DoctorDAO {
         col.insertOne(doc);
         d.setId(doc.getObjectId("_id"));
     }
+
+    // ========== MÉTHODES D'AUTHENTIFICATION ==========
+    
+    /**
+     * Authentifie un utilisateur (Admin ou Médecin)
+     * @param identifier L'identifiant (ex: D1234)
+     * @return Le Doctor si authentifié, null sinon
+     */
+    public Doctor authenticate(String identifier) {
+        Document d = col.find(and(
+                eq("identifier", identifier)
+        )).first();
+        
+        if (d == null) return null;
+        return docToDoctor(d);
+    }
+    
+    /**
+     * Vérifie si un identifiant existe déjà
+     */
+    public boolean identifierExists(String identifier) {
+        return col.find(eq("identifier", identifier)).first() != null;
+    }
+
+    // ========== MÉTHODES EXISTANTES ==========
 
     public List<Doctor> findAll() {
         List<Doctor> list = new ArrayList<>();

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/20"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.controller.MedecinProfileController"
+            style="-fx-background-color: #f0f4f8;">
+
+    <!-- HEADER -->
+    <top>
+        <VBox style="-fx-background-color: linear-gradient(to right, #2c3e50, #3498db); -fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label fx:id="lblDoctorName" text="Dr. Nom" 
+                           style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                    <Label fx:id="lblDoctorId" text="ID: D0001" 
+                           style="-fx-font-size: 14px; -fx-text-fill: #ecf0f1;"/>
+                    <Label fx:id="lblDoctorSpeciality" text="Spécialité" 
+                           style="-fx-font-size: 16px; -fx-text-fill: #3498db; -fx-font-weight: bold;"/>
+                </VBox>
+                
+                <VBox spacing="5" alignment="CENTER_RIGHT">
+                    <Label fx:id="lblDoctorPhone" text="📞 0600000000" 
+                           style="-fx-font-size: 14px; -fx-text-fill: white;"/>
+                    <Label fx:id="lblDoctorEmail" text="📧 email@exemple.com" 
+                           style="-fx-font-size: 14px; -fx-text-fill: white;"/>
+                </VBox>
+                
+                <VBox spacing="10" alignment="CENTER">
+                    <Button text="🔄 Actualiser" onAction="#onRefresh"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 20;"/>
+                    <Button text="🚪 Déconnexion" onAction="#onLogout"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 20;"/>
+                </VBox>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- CONTENU PRINCIPAL -->
+    <center>
+        <VBox spacing="20" style="-fx-padding: 20;">
+            
+            <!-- STATISTIQUES -->
+            <HBox spacing="15" alignment="CENTER">
+                <!-- Rendez-vous aujourd'hui -->
+                <VBox alignment="CENTER" spacing="10" 
+                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);"
+                      prefWidth="200">
+                    <Label text="📅 Aujourd'hui" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+                    <Label fx:id="lblTodayAppointments" text="0" 
+                           style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+                    <Label text="rendez-vous" style="-fx-font-size: 12px; -fx-text-fill: #95a5a6;"/>
+                </VBox>
+                
+                <!-- Rendez-vous à venir -->
+                <VBox alignment="CENTER" spacing="10" 
+                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);"
+                      prefWidth="200">
+                    <Label text="⏰ À venir" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+                    <Label fx:id="lblUpcomingAppointments" text="0" 
+                           style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #27ae60;"/>
+                    <Label text="rendez-vous" style="-fx-font-size: 12px; -fx-text-fill: #95a5a6;"/>
+                </VBox>
+                
+                <!-- Total patients -->
+                <VBox alignment="CENTER" spacing="10" 
+                      style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);"
+                      prefWidth="200">
+                    <Label text="👥 Mes patients" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;"/>
+                    <Label fx:id="lblTotalPatients" text="0" 
+                           style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #e74c3c;"/>
+                    <Label text="patients" style="-fx-font-size: 12px; -fx-text-fill: #95a5a6;"/>
+                </VBox>
+            </HBox>
+            
+            <!-- HORAIRES DE TRAVAIL -->
+            <VBox spacing="10" 
+                  style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);">
+                <Label text="⏰ Mes Horaires de Travail" 
+                       style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                
+                <GridPane hgap="15" vgap="10">
+                    <Label text="Jours de travail:" GridPane.columnIndex="0" GridPane.rowIndex="0"
+                           style="-fx-font-weight: bold;"/>
+                    <TextField fx:id="txtWorkDays" promptText="Ex: Lundi - Vendredi" 
+                               GridPane.columnIndex="1" GridPane.rowIndex="0"
+                               style="-fx-pref-width: 300;"/>
+                    
+                    <Label text="Heures de travail:" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                           style="-fx-font-weight: bold;"/>
+                    <TextField fx:id="txtWorkHours" promptText="Ex: 09:00 - 17:00" 
+                               GridPane.columnIndex="1" GridPane.rowIndex="1"
+                               style="-fx-pref-width: 300;"/>
+                    
+                    <Button fx:id="btnUpdateSchedule" text="💾 Mettre à jour" 
+                            onAction="#onUpdateSchedule"
+                            GridPane.columnIndex="1" GridPane.rowIndex="2"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 20;"/>
+                </GridPane>
+            </VBox>
+            
+            <!-- TABS : RENDEZ-VOUS ET PATIENTS -->
+            <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-background-color: white; -fx-background-radius: 10;">
+                
+                <!-- TAB RENDEZ-VOUS -->
+                <Tab text="📅 Mes Rendez-vous">
+                    <VBox spacing="10" style="-fx-padding: 15;">
+                        <!-- Filtre -->
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Filtrer:" style="-fx-font-weight: bold;"/>
+                            <ComboBox fx:id="cmbFilterAppointments" prefWidth="200"/>
+                        </HBox>
+                        
+                        <!-- Tableau -->
+                        <TableView fx:id="tableAppointments" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colApptDate" text="Date" prefWidth="120"/>
+                                <TableColumn fx:id="colApptTime" text="Heure" prefWidth="100"/>
+                                <TableColumn fx:id="colApptPatient" text="Patient" prefWidth="150"/>
+                                <TableColumn fx:id="colApptStatus" text="Statut" prefWidth="120"/>
+                                <TableColumn fx:id="colApptActions" text="Actions" prefWidth="150"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+                
+                <!-- TAB PATIENTS -->
+                <Tab text="👥 Mes Patients">
+                    <VBox spacing="10" style="-fx-padding: 15;">
+                        <!-- Recherche -->
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Rechercher:" style="-fx-font-weight: bold;"/>
+                            <TextField fx:id="txtSearchPatient" promptText="Nom ou ID..." 
+                                       onAction="#onSearchPatient" prefWidth="300"/>
+                            <Button text="🔍" onAction="#onSearchPatient"
+                                    style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-cursor: hand;"/>
+                        </HBox>
+                        
+                        <!-- Tableau -->
+                        <TableView fx:id="tablePatients" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colPatientId" text="ID" prefWidth="100"/>
+                                <TableColumn fx:id="colPatientName" text="Nom" prefWidth="200"/>
+                                <TableColumn fx:id="colPatientPhone" text="Téléphone" prefWidth="150"/>
+                                <TableColumn fx:id="colPatientEmail" text="Email" prefWidth="200"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+                
+            </TabPane>
+            
+        </VBox>
+    </center>
+
+</BorderPane>

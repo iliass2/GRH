@@ -1034,6 +1034,13 @@ public class DashboardController {
     public void showAppointments() {
         loadPane("/fxml/appointments.fxml");
     }
+    private Doctor currentUser;
+    
+    public void setCurrentUser(Doctor user) {
+        this.currentUser = user;
+        System.out.println("👤 Utilisateur connecté : " + user.getName());
+        // Vous pouvez afficher le nom dans l'interface si vous voulez
+    }
     
     private StackPane contentPane;
 
