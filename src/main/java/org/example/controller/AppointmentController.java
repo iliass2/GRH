@@ -146,6 +146,78 @@ public class AppointmentController {
         grid.add(new Label("Statut"), 0, 4); grid.add(statusBox, 1, 4);
 
         dialog.getDialogPane().setContent(grid);
+        // ======== VALIDATION DES CHAMPS ========
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+
+        okButton.addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
+
+            StringBuilder errors = new StringBuilder();
+
+            // Reset styles
+            patientBox.setStyle("");
+            doctorBox.setStyle("");
+            dateF.setStyle("");
+            timeF.setStyle("");
+            statusBox.setStyle("");
+
+            // Patient requis
+            if (patientBox.getValue() == null || patientBox.getValue().isBlank()) {
+                errors.append("Veuillez choisir un patient.\n");
+                patientBox.setStyle("-fx-border-color: red;");
+            }
+
+            // Médecin requis
+            if (doctorBox.getValue() == null || doctorBox.getValue().isBlank()) {
+                errors.append("Veuillez choisir un médecin.\n");
+                doctorBox.setStyle("-fx-border-color: red;");
+            }
+
+            // Date format YYYY-MM-DD
+            if (!dateF.getText().matches("\\d{4}-\\d{2}-\\d{2}")) {
+                errors.append("Format de date invalide (YYYY-MM-DD).\n");
+                dateF.setStyle("-fx-border-color: red;");
+            }
+
+            // Heure format HH:mm
+            if (!timeF.getText().matches("([01]\\d|2[0-3]):[0-5]\\d")) {
+                errors.append("Format d'heure invalide (HH:mm).\n");
+                timeF.setStyle("-fx-border-color: red;");
+            }
+
+            // Statut requis
+            if (statusBox.getValue() == null || statusBox.getValue().isBlank()) {
+                errors.append("Veuillez choisir un statut.\n");
+                statusBox.setStyle("-fx-border-color: red;");
+            }
+
+            // Vérifier la disponibilité du créneau si nouveau RDV
+            if (errors.isEmpty() && (base == null ||
+                    !base.getDate().equals(dateF.getText()) ||
+                    !base.getTime().equals(timeF.getText()))) {
+
+                boolean available = dao.isSlotAvailable(
+                        doctorBox.getValue(),
+                        dateF.getText(),
+                        timeF.getText()
+                );
+
+                if (!available) {
+                    errors.append("Ce créneau n'est pas disponible pour ce médecin.\n");
+                    dateF.setStyle("-fx-border-color: red;");
+                    timeF.setStyle("-fx-border-color: red;");
+                }
+            }
+
+            // Si erreurs → empêcher fermeture
+            if (errors.length() > 0) {
+                ev.consume();
+                Alert a = new Alert(Alert.AlertType.ERROR);
+                a.setTitle("Champs invalides");
+                a.setHeaderText("Veuillez corriger les erreurs suivantes :");
+                a.setContentText(errors.toString());
+                a.showAndWait();
+            }
+        });
 
         dialog.setResultConverter(btn -> {
             if (btn == ButtonType.OK) {

@@ -10,6 +10,8 @@ import org.example.model.Patient;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
+
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -188,13 +190,66 @@ public class PatientController {
         dialog.getDialogPane().setContent(grid);
 
         // validation simple
+        // ====== Validation avancée ======
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+
         okButton.addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
+
+            StringBuilder errors = new StringBuilder();
+
+            // Réinitialiser styles
+            Stream.of(identifierField, nameField, birthField, sexField, phoneField, emailField)
+                    .forEach(f -> f.setStyle(""));
+
+            // Identifiant obligatoire si nouveau patient
+            if (p0 == null && (identifierField.getText() == null || identifierField.getText().isBlank())) {
+                errors.append("L'identifiant est requis.\n");
+                identifierField.setStyle("-fx-border-color: red;");
+            }
+
             if (nameField.getText() == null || nameField.getText().isBlank()) {
+                errors.append("Le nom est requis.\n");
+                nameField.setStyle("-fx-border-color: red;");
+            }
+
+            // Vérification date YYYY-MM-DD
+            if (!birthField.getText().matches("\\d{4}-\\d{2}-\\d{2}")) {
+                errors.append("Date de naissance invalide (format YYYY-MM-DD).\n");
+                birthField.setStyle("-fx-border-color: red;");
+            }
+
+            // Vérification sexe (M/F)
+            if (!sexField.getText().matches("[MFmf]")) {
+                errors.append("Sexe invalide (M ou F).\n");
+                sexField.setStyle("-fx-border-color: red;");
+            }
+
+            // Téléphone : 10 chiffres
+            if (!phoneField.getText().matches("\\d{10}")) {
+                errors.append("Téléphone invalide (10 chiffres).\n");
+                phoneField.setStyle("-fx-border-color: red;");
+            }
+
+            // Email : regex simple
+            if (!emailField.getText().matches("^(.+)@(.+)$")) {
+                errors.append("Email invalide.\n");
+                emailField.setStyle("-fx-border-color: red;");
+            }
+
+            // Adresse : au moins 5 caractères
+            if (addressArea.getText().isBlank() || addressArea.getText().length() < 5) {
+                errors.append("Adresse invalide.\n");
+                addressArea.setStyle("-fx-border-color: red;");
+            } else {
+                addressArea.setStyle("");
+            }
+
+            if (errors.length() > 0) {
                 ev.consume();
-                alertInfo("Le nom est requis.");
+                alertInfo(errors.toString());
             }
         });
+
 
         dialog.setResultConverter(btn -> {
             if (btn == ButtonType.OK) {

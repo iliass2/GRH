@@ -206,6 +206,67 @@ public class DoctorController {
         grid.add(hoursF, 1, 5);
 
         dialog.getDialogPane().setContent(grid);
+        // ======== VALIDATION DES CHAMPS ========
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+
+        okButton.addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
+
+            StringBuilder errors = new StringBuilder();
+
+            // Réinitialiser les styles
+            nameF.setStyle("");
+            specF.setStyle("");
+            phoneF.setStyle("");
+            emailF.setStyle("");
+            daysF.setStyle("");
+            hoursF.setStyle("");
+
+            // Nom requis
+            if (nameF.getText().isBlank()) {
+                errors.append("Le nom est obligatoire.\n");
+                nameF.setStyle("-fx-border-color: red;");
+            }
+
+            // Spécialité requise
+            if (specF.getText().isBlank()) {
+                errors.append("La spécialité est obligatoire.\n");
+                specF.setStyle("-fx-border-color: red;");
+            }
+
+            // Téléphone (10 chiffres)
+            if (!phoneF.getText().matches("\\d{10}")) {
+                errors.append("Téléphone invalide (10 chiffres).\n");
+                phoneF.setStyle("-fx-border-color: red;");
+            }
+
+            // Email simple
+            if (!emailF.getText().matches("^(.+)@(.+)$")) {
+                errors.append("Email invalide.\n");
+                emailF.setStyle("-fx-border-color: red;");
+            }
+
+            // Jours de travail
+            if (daysF.getText().isBlank()) {
+                errors.append("Veuillez saisir les jours de travail du médecin.\n");
+                daysF.setStyle("-fx-border-color: red;");
+            }
+
+            // Heures de travail
+            if (hoursF.getText().isBlank()) {
+                errors.append("Veuillez saisir les heures de travail du médecin.\n");
+                hoursF.setStyle("-fx-border-color: red;");
+            }
+
+            // S'il y a des erreurs : empêcher la fermeture du dialog
+            if (errors.length() > 0) {
+                ev.consume();
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Champs invalides");
+                alert.setHeaderText("Veuillez corriger les erreurs suivantes :");
+                alert.setContentText(errors.toString());
+                alert.showAndWait();
+            }
+        });
 
         dialog.setResultConverter(btn -> {
             if (btn == ButtonType.OK) {
