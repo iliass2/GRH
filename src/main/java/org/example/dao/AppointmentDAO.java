@@ -42,15 +42,24 @@ public class AppointmentDAO {
     }
 
     public boolean isSlotAvailable(String doctorId, String date, String time) {
-        Document d = col.find(and(
-                eq("doctorId", doctorId),
-                eq("date", date),
-                eq("time", time),
-                eq("status", "Programmé")
-        )).first();
+    // 1. Vérifier si un RDV existe déjà
+    Document d = col.find(and(
+            eq("doctorId", doctorId),
+            eq("date", date),
+            eq("time", time),
+            eq("status", "Programmé")
+    )).first();
 
-        return d == null;
+    if (d != null) {
+        return false; // Créneau déjà pris
     }
+
+    // 2. Vérifier si le médecin est indisponible (nouveau !)
+    DoctorUnavailabilityDAO unavailDAO = new DoctorUnavailabilityDAO();
+    boolean isDoctorAvailable = unavailDAO.isDoctorAvailable(doctorId, date, time);
+
+    return isDoctorAvailable; // Disponible seulement si pas d'indisponibilité
+}
 
     public void update(Appointment a) {
         Document update = new Document("$set", new Document()

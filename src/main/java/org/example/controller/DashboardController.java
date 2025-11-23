@@ -1018,7 +1018,11 @@ public class DashboardController {
     
     public void setMainController(MainController mainController) {
         this.mainController = mainController;
-    }   
+    }  
+    @FXML
+    private void onLogout() {
+         loadPane("/fxml/Login.fxml");
+    } 
     
     @FXML
     public void showPatients() {

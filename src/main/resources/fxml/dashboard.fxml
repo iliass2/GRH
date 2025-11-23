@@ -16,7 +16,7 @@
                 <Insets top="20" right="30" bottom="20" left="30"/>
             </padding>
 
-            <!-- Titre et date -->
+            <!-- Titre et date avec bouton déconnexion -->
             <HBox alignment="CENTER_LEFT" spacing="20">
                 <Label text="🏥 Tableau de Bord - Gestion Hospitalière" styleClass="dashboard-title">
                     <font>
@@ -24,7 +24,7 @@
                     </font>
                 </Label>
                 <Region HBox.hgrow="ALWAYS"/>
-                <VBox alignment="CENTER_RIGHT">
+                <VBox alignment="CENTER_RIGHT" spacing="5">
                     <Label fx:id="lblDate" text="Lundi 20 Décembre 2024" styleClass="date-label">
                         <font>
                             <Font size="14"/>
@@ -36,6 +36,13 @@
                         </font>
                     </Label>
                 </VBox>
+                <Button text="🚪 Déconnexion" 
+                        onAction="#onLogout"
+                        style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 10 20; -fx-background-radius: 5; -fx-font-size: 14px;">
+                    <font>
+                        <Font name="System Bold" size="14"/>
+                    </font>
+                </Button>
             </HBox>
 
             <!-- Statistiques rapides -->

@@ -12,18 +12,40 @@ import javafx.scene.layout.HBox;
 import javafx.geometry.Pos;
 import javafx.stage.Stage;
 import org.example.dao.AppointmentDAO;
+import org.example.dao.DoctorUnavailabilityDAO;
+import org.example.model.DoctorUnavailability;
 import org.example.dao.PatientDAO;
 import org.example.dao.DoctorDAO;
 import org.example.model.Appointment;
 import org.example.model.Patient;
 import org.example.model.Doctor;
 
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
+
 public class MedecinProfileController {
+    // Indisponibilités
+@FXML private DatePicker datePickerUnavail;
+@FXML private ComboBox<String> cmbUnavailType;
+@FXML private ComboBox<String> cmbTimeStart;
+@FXML private ComboBox<String> cmbTimeEnd;
+@FXML private TextField txtUnavailReason;
+@FXML private Label lblTimeStart;
+@FXML private Label lblTimeEnd;
+
+@FXML private TableView<DoctorUnavailability> tableUnavailability;
+@FXML private TableColumn<DoctorUnavailability, String> colUnavailDate;
+@FXML private TableColumn<DoctorUnavailability, String> colUnavailType;
+@FXML private TableColumn<DoctorUnavailability, String> colUnavailTime;
+@FXML private TableColumn<DoctorUnavailability, String> colUnavailReason;
+@FXML private TableColumn<DoctorUnavailability, Void> colUnavailActions;
+
+private final DoctorUnavailabilityDAO unavailabilityDAO = new DoctorUnavailabilityDAO();
+private final ObservableList<DoctorUnavailability> unavailabilityList = FXCollections.observableArrayList();
 
     // Informations du médecin connecté
     @FXML private Label lblDoctorName;
@@ -78,16 +100,20 @@ public class MedecinProfileController {
         setupAppointmentTable();
         setupPatientTable();
         setupFilters();
+        setupUnavailabilityTab(); // NOUVEAU
     }
 
     // ==================== INITIALISATION ====================
     
+   
+    // Modifier setCurrentDoctor pour charger les indisponibilités
     public void setCurrentDoctor(Doctor doctor) {
         this.currentDoctor = doctor;
         loadDoctorInfo();
         loadStatistics();
         loadAppointments();
         loadPatients();
+        loadUnavailabilities(); // NOUVEAU
     }
     
     private void loadDoctorInfo() {
@@ -423,4 +449,162 @@ public class MedecinProfileController {
         alert.setContentText(content);
         alert.showAndWait();
     }
+    
+
+
+
+    @FXML
+   
+
+    private void setupUnavailabilityTab() {
+        // Types d'indisponibilité
+        if (cmbUnavailType != null) {
+            cmbUnavailType.getItems().addAll("Toute la journée", "Créneau horaire");
+            cmbUnavailType.setValue("Toute la journée");
+            cmbUnavailType.setOnAction(e -> onUnavailTypeChanged());
+        }
+        
+        // Heures
+        if (cmbTimeStart != null && cmbTimeEnd != null) {
+            List<String> hours = List.of(
+                "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
+                "11:00", "11:30", "12:00", "14:00", "14:30", "15:00",
+                "15:30", "16:00", "16:30", "17:00", "17:30", "18:00"
+            );
+            cmbTimeStart.getItems().addAll(hours);
+            cmbTimeEnd.getItems().addAll(hours);
+            
+            // Désactiver par défaut
+            cmbTimeStart.setDisable(true);
+            cmbTimeEnd.setDisable(true);
+            if (lblTimeStart != null) lblTimeStart.setDisable(true);
+            if (lblTimeEnd != null) lblTimeEnd.setDisable(true);
+        }
+        
+        // Table
+        if (tableUnavailability != null) {
+            colUnavailDate.setCellValueFactory(new PropertyValueFactory<>("date"));
+            colUnavailType.setCellValueFactory(cellData -> {
+                String type = cellData.getValue().isFullDay() ? "Toute la journée" : "Créneau horaire";
+                return new javafx.beans.property.SimpleStringProperty(type);
+            });
+            colUnavailTime.setCellValueFactory(cellData -> {
+                DoctorUnavailability u = cellData.getValue();
+                String time = u.isFullDay() ? "-" : u.getTimeStart() + " à " + u.getTimeEnd();
+                return new javafx.beans.property.SimpleStringProperty(time);
+            });
+            colUnavailReason.setCellValueFactory(new PropertyValueFactory<>("reason"));
+            
+            // Bouton supprimer
+            colUnavailActions.setCellFactory(param -> new TableCell<>() {
+                private final Button btnDelete = new Button("🗑️");
+                
+                {
+                    btnDelete.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-cursor: hand;");
+                    btnDelete.setOnAction(event -> {
+                        DoctorUnavailability unavail = getTableView().getItems().get(getIndex());
+                        onDeleteUnavailability(unavail);
+                    });
+                }
+                
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setGraphic(empty ? null : btnDelete);
+                }
+            });
+            
+            tableUnavailability.setItems(unavailabilityList);
+        }
+    }
+
+    @FXML
+    private void onUnavailTypeChanged() {
+        boolean isPartial = "Créneau horaire".equals(cmbUnavailType.getValue());
+        
+        if (cmbTimeStart != null) cmbTimeStart.setDisable(!isPartial);
+        if (cmbTimeEnd != null) cmbTimeEnd.setDisable(!isPartial);
+        if (lblTimeStart != null) lblTimeStart.setDisable(!isPartial);
+        if (lblTimeEnd != null) lblTimeEnd.setDisable(!isPartial);
+    }
+
+    @FXML
+    private void onAddUnavailability() {
+        // Validation
+        if (datePickerUnavail.getValue() == null) {
+            showAlert("Erreur", "Veuillez sélectionner une date", Alert.AlertType.WARNING);
+            return;
+        }
+        
+        String type = cmbUnavailType.getValue();
+        String reason = txtUnavailReason.getText();
+        
+        if (reason == null || reason.isBlank()) {
+            showAlert("Erreur", "Veuillez saisir une raison", Alert.AlertType.WARNING);
+            return;
+        }
+        
+        // Créer l'indisponibilité
+        DoctorUnavailability unavail = new DoctorUnavailability();
+        unavail.setDoctorId(currentDoctor.getIdentifier());
+        unavail.setDate(datePickerUnavail.getValue().toString());
+        unavail.setReason(reason);
+        
+        if ("Toute la journée".equals(type)) {
+            unavail.setType("full_day");
+        } else {
+            // Créneau horaire
+            if (cmbTimeStart.getValue() == null || cmbTimeEnd.getValue() == null) {
+                showAlert("Erreur", "Veuillez sélectionner les horaires", Alert.AlertType.WARNING);
+                return;
+            }
+            unavail.setType("partial");
+            unavail.setTimeStart(cmbTimeStart.getValue());
+            unavail.setTimeEnd(cmbTimeEnd.getValue());
+        }
+        
+        // Sauvegarder
+        try {
+            unavailabilityDAO.insert(unavail);
+            showAlert("Succès", "Indisponibilité ajoutée avec succès", Alert.AlertType.INFORMATION);
+            
+            // Réinitialiser le formulaire
+            datePickerUnavail.setValue(null);
+            txtUnavailReason.clear();
+            cmbTimeStart.setValue(null);
+            cmbTimeEnd.setValue(null);
+            
+            // Recharger la liste
+            loadUnavailabilities();
+            
+        } catch (Exception e) {
+            showAlert("Erreur", "Impossible d'ajouter l'indisponibilité: " + e.getMessage(), 
+                    Alert.AlertType.ERROR);
+        }
+    }
+
+    private void onDeleteUnavailability(DoctorUnavailability unavail) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Confirmation");
+        confirm.setHeaderText("Supprimer cette indisponibilité ?");
+        confirm.setContentText(unavail.toString());
+        
+        confirm.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                unavailabilityDAO.delete(unavail.getId());
+                loadUnavailabilities();
+                showAlert("Succès", "Indisponibilité supprimée", Alert.AlertType.INFORMATION);
+            }
+        });
+    }
+
+    private void loadUnavailabilities() {
+        List<DoctorUnavailability> list = unavailabilityDAO.findByDoctor(currentDoctor.getIdentifier());
+        
+        // Trier par date
+        list.sort((u1, u2) -> u1.getDate().compareTo(u2.getDate()));
+        
+        unavailabilityList.setAll(list);
+    }
+
 }
